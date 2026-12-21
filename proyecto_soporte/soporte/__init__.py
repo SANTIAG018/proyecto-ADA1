@@ -1,1 +1,1 @@
-"""Sistema de gestión de solicitudes de soporte técnico universitario."""
+"""Sistema de solicitudes de soporte de la universidad."""

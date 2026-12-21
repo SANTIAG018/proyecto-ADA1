@@ -11,7 +11,6 @@ manualmente** (sin `dict`/`set`/`sorted`/`heapq` como índice de solicitudes).
 
 - **Python 3.8 o superior** (desarrollado y probado con Python 3.12).
 - **No requiere instalar paquetes**: solo usa la biblioteca estándar.
-- Opcional, solo para regenerar el informe y las gráficas: `pip install reportlab matplotlib`.
 
 ## Ejecución
 
@@ -44,10 +43,8 @@ El programa también funciona con entrada redirigida, por ejemplo
 
 ```bash
 python -m unittest discover -s tests          # 46 pruebas
-python benchmark.py                           # mide tiempo/memoria (≈1 min)
-python generar_evidencias.py                  # regenera evidencias/sesion_*.txt
-python datos/generar_datos.py 5000 2026       # CSV de volumen (N, semilla)
-python informe/construir_informe.py           # regenera el informe PDF
+python medir_tiempos.py                           # mide tiempo/memoria (≈1 min)
+python datos/crear_datos.py 5000 2026       # CSV de volumen (N, semilla)
 ```
 
 ## Reglas del sistema
@@ -88,9 +85,9 @@ El orden de las filas del archivo define el orden de la cola de pendientes.
 
 | Estructura | Archivo | Uso |
 |---|---|---|
-| Árbol rojinegro (clave = id) | `soporte/arbol_rojinegro.py` | Consulta, duplicados, listado por ID |
-| Árbol rojinegro (clave = fecha, nº de orden) | `soporte/arbol_rojinegro.py` | Listado por fecha |
-| 4 listas doblemente enlazadas (una por estado) | `soporte/lista_enlazada.py` | La de *Pendiente* es la cola FIFO; mover/cancelar en O(1) |
+| Árbol rojinegro (clave = id) | `soporte/arbol_rn.py` | Consulta, duplicados, listado por ID |
+| Árbol rojinegro (clave = fecha, nº de orden) | `soporte/arbol_rn.py` | Listado por fecha |
+| 4 listas doblemente enlazadas (una por estado) | `soporte/lista_doble.py` | La de *Pendiente* es la cola FIFO; mover/cancelar en O(1) |
 
 Complejidades: registrar, consultar, cambiar estado y cancelar **O(log n)**;
 siguiente pendiente y resumen **O(1)**; listar por estado **O(k)**; listar por
@@ -104,6 +101,6 @@ soporte/           código fuente (estructuras, lógica, CSV, consola)
 tests/             pruebas unitarias y funcionales
 datos/             CSV de prueba (ejemplo, errores, volumen) y generador
 evidencias/        sesiones de consola y resultados del benchmark
-informe/           informe PDF y script que lo construye
-benchmark.py       mediciones empíricas
+informe/           informe en PDF
+medir_tiempos.py       mediciones empíricas
 ```

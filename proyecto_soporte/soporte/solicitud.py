@@ -1,8 +1,8 @@
-"""Modelo de datos: la solicitud de soporte, sus estados y transiciones."""
+"""La clase Solicitud, sus estados y los cambios permitidos."""
 import unicodedata
 from datetime import datetime
 
-# --- Estados -----------------------------------------------------------
+# Estados
 PENDIENTE = "PENDIENTE"
 EN_ATENCION = "EN_ATENCION"
 RESUELTA = "RESUELTA"
@@ -16,7 +16,7 @@ NOMBRE_ESTADO = {
     CANCELADA: "Cancelada",
 }
 
-# Transiciones válidas (autómata de estados).
+# A qué estado se puede pasar desde cada uno.
 #   PENDIENTE   -> EN_ATENCION | CANCELADA
 #   EN_ATENCION -> RESUELTA    | CANCELADA
 #   RESUELTA y CANCELADA son estados finales (solicitud cerrada).
@@ -27,7 +27,7 @@ TRANSICIONES = {
     CANCELADA: (),
 }
 
-# --- Catálogos ---------------------------------------------------------
+# Opciones válidas
 TIPOS = ("EQUIPOS", "CONECTIVIDAD", "PLATAFORMAS", "SOFTWARE")
 ROLES = ("ESTUDIANTE", "PROFESOR", "FUNCIONARIO")
 
@@ -38,19 +38,21 @@ MAX_DESCRIPCION = 200
 
 
 def normalizar(texto):
-    """'en atención ' -> 'EN_ATENCION' (sin tildes, mayúsculas, con _)."""
+    """Quita tildes, pasa a mayúsculas y cambia espacios por _.
+    Ej: 'en atención ' queda 'EN_ATENCION'.
+    """
     sin_tildes = "".join(
-        c for c in unicodedata.normalize("NFD", str(texto))
-        if unicodedata.category(c) != "Mn"
+        letra for letra in unicodedata.normalize("NFD", str(texto))
+        if unicodedata.category(letra) != "Mn"
     )
     return "_".join(sin_tildes.strip().upper().split())
 
 
 def parsear_fecha(texto):
     texto = str(texto).strip()
-    for fmt in _FORMATOS_ACEPTADOS:
+    for formato in _FORMATOS_ACEPTADOS:
         try:
-            return datetime.strptime(texto, fmt)
+            return datetime.strptime(texto, formato)
         except ValueError:
             pass
     raise ValueError(
@@ -58,16 +60,13 @@ def parsear_fecha(texto):
 
 
 class Solicitud:
-    """Una solicitud de soporte técnico.
+    """Una solicitud de soporte.
 
-    Atributos obligatorios del enunciado: id, fecha de registro,
-    solicitante, tipo, descripción y estado.  Atributo adicional: `rol`
-    (estudiante / profesor / funcionario), que el enunciado menciona como
-    origen de las solicitudes y permite estadísticas por tipo de usuario.
+    Además de los datos que pide el enunciado agregamos el rol, para saber si la
+    hizo un estudiante, profesor o funcionario.
 
-    `_nodo` es un campo interno: referencia al nodo de la lista de estado
-    en la que está la solicitud, para poder moverla en O(1).
-    `_orden` es el número de secuencia de registro (desempata fechas).
+    _nodo apunta al nodo de la lista donde está guardada (así se mueve rápido).
+    _orden es el número en que se registró, sirve si dos tienen la misma fecha.
     """
     __slots__ = ("id", "fecha", "solicitante", "rol", "tipo",
                  "descripcion", "estado", "_nodo", "_orden")

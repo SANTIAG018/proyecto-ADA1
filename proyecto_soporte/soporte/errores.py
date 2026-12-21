@@ -1,25 +1,25 @@
-"""Excepciones propias del sistema (una por tipo de error de negocio)."""
+"""Errores propios del sistema, uno por cada cosa que puede salir mal."""
 
 
 class ErrorSoporte(Exception):
-    """Clase base de los errores del sistema."""
+    """De esta heredan todos los demás errores."""
 
 
 class DatosInvalidos(ErrorSoporte):
-    """Algún dato de entrada no cumple las reglas de validación."""
+    """Algún dato está mal escrito o falta."""
 
 
 class IdDuplicado(ErrorSoporte):
-    """Ya existe una solicitud con ese identificador."""
+    """Ese id ya está usado."""
 
 
 class SolicitudNoEncontrada(ErrorSoporte):
-    """No existe una solicitud con ese identificador."""
+    """No hay ninguna solicitud con ese id."""
 
 
 class TransicionInvalida(ErrorSoporte):
-    """El cambio de estado solicitado no está permitido."""
+    """No se puede pasar de ese estado al otro."""
 
 
 class SinPendientes(ErrorSoporte):
-    """No hay solicitudes pendientes por atender."""
+    """No queda nada por atender."""

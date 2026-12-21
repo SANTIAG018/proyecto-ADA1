@@ -1,37 +1,37 @@
-"""Punto de entrada.
+"""Archivo principal del programa.
 
-Uso:
-    python main.py                       menú interactivo, sistema vacío
+Para correrlo:
+    python main.py
     python main.py --cargar datos/solicitudes_ejemplo.csv
 """
 import argparse
 import sys
 
-from soporte.archivos import cargar_csv
-from soporte.consola import Consola
+from soporte.manejo_csv import cargar_csv
+from soporte.menu import Consola
 from soporte.errores import ErrorSoporte
-from soporte.sistema import SistemaSoporte
+from soporte.gestor import SistemaSoporte
 
 
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(
+    lector = argparse.ArgumentParser(
         description="Gestión de solicitudes de soporte técnico")
-    parser.add_argument("--cargar", metavar="ARCHIVO.csv",
+    lector.add_argument("--cargar", metavar="ARCHIVO.csv",
                         help="carga solicitudes desde un CSV al iniciar")
-    args = parser.parse_args()
+    opciones_consola = lector.parse_args()
 
     sistema = SistemaSoporte()
-    if args.cargar:
+    if opciones_consola.cargar:
         try:
-            n, errores = cargar_csv(sistema, args.cargar)
-        except (OSError, ErrorSoporte) as e:
-            print(f"✖ No se pudo cargar '{args.cargar}': {e}")
+            total, errores = cargar_csv(sistema, opciones_consola.cargar)
+        except (OSError, ErrorSoporte) as error:
+            print(f"✖ No se pudo cargar '{opciones_consola.cargar}': {error}")
             return 1
-        print(f"✔ {n} solicitudes cargadas, {len(errores)} filas con error.")
-        for linea, msg in errores:
-            print(f"  línea {linea}: {msg}")
+        print(f"✔ {total} solicitudes cargadas, {len(errores)} filas con error.")
+        for linea, mensaje in errores:
+            print(f"  línea {linea}: {mensaje}")
     Consola(sistema).ejecutar()
     return 0
 
